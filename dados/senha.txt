@@ -1,0 +1,2 @@
+USUARIO | SENHA
+admin | 1234
