@@ -18,6 +18,11 @@ public class LoginController {
         return usuario.equals(usuarioDigitado) && senha.equals(senhaDigitada);
     }
 
+    public void alterarSenha(String novaSenha) {
+    this.senha = novaSenha;
+    repository.salvarLogin(usuario, senha);
+    }
+
     public String getUsuario() {
         return usuario;
     }

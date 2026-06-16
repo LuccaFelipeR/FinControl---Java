@@ -16,7 +16,8 @@ public class MenuView {
     private FuncionarioController funcionarioController;
     private PagamentoController pagamentoController;
 
-    public MenuView(LoginController loginController, FuncionarioController funcionarioController, PagamentoController pagamentoController) {
+    public MenuView(LoginController loginController, FuncionarioController funcionarioController,
+            PagamentoController pagamentoController) {
         this.scanner = new Scanner(System.in);
         this.loginController = loginController;
         this.funcionarioController = funcionarioController;
@@ -27,7 +28,7 @@ public class MenuView {
         exibirCabecalho();
 
         if (!realizarLogin()) {
-            System.out.println("Voce errou 3 vezes. Sistema encerrado.");
+            System.out.println("Login nao realizado. Sistema encerrado.");
             return;
         }
 
@@ -84,19 +85,59 @@ public class MenuView {
     }
 
     private boolean realizarLogin() {
-        for (int tentativa = 1; tentativa <= 3; tentativa++) {
-            String usuario = lerTexto("Usuario: ");
-            String senha = lerTexto("Senha: ");
+        while (true) {
+            for (int tentativa = 1; tentativa <= 3; tentativa++) {
+                String usuario = lerTexto("Usuario: ");
+                String senha = lerTexto("Senha: ");
 
-            if (loginController.autenticar(usuario, senha)) {
-                System.out.println("Login realizado com sucesso!");
-                return true;
+                if (loginController.autenticar(usuario, senha)) {
+                    System.out.println("Login realizado com sucesso!");
+                    return true;
+                }
+
+                System.out.println("Usuario ou senha incorretos. Tentativa " + tentativa + " de 3.");
             }
 
-            System.out.println("Usuario ou senha incorretos. Tentativa " + tentativa + " de 3.");
+            System.out.println("Voce errou a senha 3 vezes.");
+            String resposta = lerTexto("Deseja trocar a senha? S/N: ");
+
+            if (resposta.equalsIgnoreCase("S")) {
+                if (trocarSenha()) {
+                    System.out.println("Faca login novamente com a nova senha.");
+                } else {
+                    return false;
+                }
+            } else {
+                return false;
+            }
+        }
+    }
+
+    private boolean trocarSenha() {
+        String usuario = lerTexto("Confirme o usuario: ");
+
+        if (!usuario.equals(loginController.getUsuario())) {
+            System.out.println("Usuario nao encontrado. A senha nao foi alterada.");
+            return false;
         }
 
-        return false;
+        String novaSenha;
+        String confirmarSenha;
+
+        do {
+            novaSenha = lerTexto("Nova senha: ");
+            confirmarSenha = lerTexto("Confirme a nova senha: ");
+
+            if (novaSenha.length() < 4) {
+                System.out.println("A senha deve ter pelo menos 4 caracteres.");
+            } else if (!novaSenha.equals(confirmarSenha)) {
+                System.out.println("As senhas nao conferem.");
+            }
+        } while (novaSenha.length() < 4 || !novaSenha.equals(confirmarSenha));
+
+        loginController.alterarSenha(novaSenha);
+        System.out.println("Senha alterada com sucesso!");
+        return true;
     }
 
     private void exibirMenu() {
@@ -180,7 +221,8 @@ public class MenuView {
         String agencia = lerTexto("Agencia: ");
         String conta = lerTexto("Conta: ");
 
-        boolean atualizado = funcionarioController.atualizarFuncionario(cpf, novoNome, novoSalario, banco, agencia, conta);
+        boolean atualizado = funcionarioController.atualizarFuncionario(cpf, novoNome, novoSalario, banco, agencia,
+                conta);
 
         if (atualizado) {
             System.out.println("Funcionario atualizado com sucesso!");
@@ -244,7 +286,8 @@ public class MenuView {
         }
 
         System.out.println("---------------------------------------------");
-        System.out.println("Total pago: R$ " + String.format(Locale.US, "%.2f", pagamentoController.calcularTotalPago()));
+        System.out
+                .println("Total pago: R$ " + String.format(Locale.US, "%.2f", pagamentoController.calcularTotalPago()));
     }
 
     private String lerTexto(String mensagem) {
